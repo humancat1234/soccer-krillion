@@ -1,0 +1,1506 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07111d">
+    <link rel="icon" href="data:,">
+    <title>Soccer Krillion — The Football Trivia Dive</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #07111d;
+            --surface: rgba(15, 30, 48, .82);
+            --surface-light: rgba(255, 255, 255, .045);
+            --line: rgba(166, 213, 230, .13);
+            --cyan: #66f7e5;
+            --blue: #4aa8ff;
+            --gold: #ffbd5b;
+            --muted: #91a4b8;
+            --white: #f4fbff;
+            --radius: 26px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 32px 20px;
+            display: grid;
+            place-items: center;
+            overflow-x: hidden;
+            color: var(--white);
+            background:
+                radial-gradient(ellipse at 12% 14%, rgba(0, 205, 190, .12), transparent 34%),
+                radial-gradient(ellipse at 92% 78%, rgba(58, 117, 255, .16), transparent 37%),
+                linear-gradient(145deg, #06101a, #0b1c2d 52%, #07101a);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        body::before {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            content: "";
+            opacity: .18;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(196, 241, 255, .42) .7px, transparent .7px);
+            background-size: 30px 30px;
+            mask-image: linear-gradient(120deg, #000, transparent 70%);
+        }
+
+        button, input { font: inherit; }
+        button { color: inherit; }
+
+        .app {
+            width: min(100%, 1060px);
+            min-height: 640px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(164, 222, 235, .18);
+            border-radius: 30px;
+            background: linear-gradient(145deg, rgba(14, 31, 49, .96), rgba(8, 21, 36, .96));
+            box-shadow: 0 34px 100px rgba(0, 0, 0, .48), 0 0 70px rgba(0, 213, 205, .08);
+        }
+
+        .app::after {
+            position: absolute;
+            top: -190px;
+            right: -110px;
+            width: 430px;
+            height: 430px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(35, 229, 218, .11), transparent 68%);
+            content: "";
+            pointer-events: none;
+        }
+
+        .topbar {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 25px 34px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-mark {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border: 1px solid rgba(102, 247, 229, .38);
+            border-radius: 13px;
+            color: var(--cyan);
+            background: rgba(102, 247, 229, .09);
+            box-shadow: inset 0 0 18px rgba(102, 247, 229, .08);
+            font-size: 20px;
+        }
+        .brand-name { font-size: 14px; font-weight: 850; letter-spacing: .13em; }
+        .brand-name span { color: var(--cyan); }
+        .best-score {
+            padding: 10px 15px;
+            border: 1px solid rgba(102, 247, 229, .19);
+            border-radius: 999px;
+            color: #bdeee9;
+            background: rgba(102, 247, 229, .055);
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .best-score strong { color: var(--cyan); }
+
+        .screen { display: none; position: relative; z-index: 1; }
+        .screen.active { display: block; animation: appear .38s ease both; }
+        .screen.welcome { display: none; }
+        .screen.active.welcome { display: grid; }
+        @keyframes appear {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome {
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            align-items: center;
+            gap: 34px;
+            min-height: 550px;
+            padding: 56px 66px 64px;
+        }
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 20px;
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .17em;
+            text-transform: uppercase;
+        }
+        .eyebrow::before {
+            width: 24px;
+            height: 1px;
+            content: "";
+            background: var(--cyan);
+            box-shadow: 0 0 10px var(--cyan);
+        }
+        h1, h2, p { margin-top: 0; }
+        .hero-title {
+            max-width: 550px;
+            margin-bottom: 20px;
+            font-size: clamp(42px, 6vw, 68px);
+            font-weight: 900;
+            line-height: .99;
+            letter-spacing: -.065em;
+        }
+        .hero-title span {
+            display: block;
+            color: transparent;
+            background: linear-gradient(95deg, var(--cyan), #71aaff 48%, #b4fff1 70%, #71aaff);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: title-glint 6s linear infinite;
+        }
+        @keyframes title-glint { to { background-position: 220% center; } }
+        .hero-copy {
+            max-width: 470px;
+            margin-bottom: 30px;
+            color: #a7bacb;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+        .mode-buttons { display: grid; gap: 12px; max-width: 430px; }
+        .button {
+            min-height: 58px;
+            padding: 0 21px;
+            border: 0;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 850;
+            transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+        }
+        .button:hover { transform: translateY(-2px); filter: brightness(1.06); }
+        .button:active { transform: translateY(0); }
+        .button:focus-visible, input:focus-visible {
+            outline: 3px solid rgba(102, 247, 229, .8);
+            outline-offset: 3px;
+        }
+        .button-primary {
+            color: #06201f;
+            background: linear-gradient(110deg, #77f8df, #47c9ef, #8bffda);
+            background-size: 190% auto;
+            box-shadow: 0 12px 30px rgba(25, 210, 204, .2);
+            animation: button-shimmer 7s linear infinite;
+        }
+        @keyframes button-shimmer { to { background-position: 190% center; } }
+        .button-duel {
+            color: #fff7e9;
+            background: linear-gradient(110deg, #f8b94f, #ed7e35);
+            box-shadow: 0 12px 30px rgba(237, 126, 53, .16);
+        }
+        .button-quiet {
+            color: #c9d8e5;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, .04);
+        }
+        .button .arrow { float: right; font-size: 18px; line-height: 1; }
+        .hero-stats { display: flex; gap: 9px; margin: -10px 0 24px; }
+        .hero-stat {
+            flex: 1;
+            padding: 10px 11px;
+            border: 1px solid rgba(160, 217, 227, .13);
+            border-radius: 12px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .02));
+            transition: transform .2s ease, border-color .2s ease, background .2s ease;
+        }
+        .hero-stat:hover { transform: translateY(-3px); border-color: rgba(102, 247, 229, .35); background: rgba(102, 247, 229, .07); }
+        .hero-stat strong { display: block; margin-bottom: 3px; color: var(--white); font-size: 15px; }
+        .hero-stat span { color: #8da6b6; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+        .hero-art { display: grid; min-height: 380px; place-items: center; position: relative; gap: 8px; }
+        .hero-art::before {
+            position: absolute;
+            width: 88%;
+            aspect-ratio: 1;
+            border: 1px solid rgba(102, 247, 229, .1);
+            border-radius: 50%;
+            content: "";
+            box-shadow: 0 0 55px rgba(49, 219, 205, .08), inset 0 0 45px rgba(49, 219, 205, .045);
+            animation: arena-orbit 12s linear infinite;
+        }
+        .hero-art::after {
+            position: absolute;
+            top: 7%;
+            right: 3%;
+            width: 9px;
+            height: 9px;
+            border: 2px solid #d5fff7;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 16px 4px rgba(102, 247, 229, .5);
+            content: "";
+            animation: spark-drift 3s ease-in-out infinite alternate;
+        }
+        @keyframes arena-orbit { to { transform: rotate(360deg); } }
+        .hero-arena {
+            position: relative;
+            width: min(100%, 380px);
+            height: 310px;
+            overflow: hidden;
+            border: 1px solid rgba(132, 226, 218, .24);
+            border-radius: 27px;
+            background:
+                radial-gradient(ellipse at 50% 82%, rgba(0, 222, 194, .2), transparent 53%),
+                linear-gradient(160deg, rgba(20, 54, 74, .96), rgba(7, 22, 38, .98) 66%);
+            box-shadow: 0 25px 65px rgba(0, 0, 0, .34), inset 0 0 55px rgba(47, 199, 193, .08), 0 0 45px rgba(61, 235, 219, .07);
+            isolation: isolate;
+        }
+        .hero-arena::before, .hero-arena::after {
+            position: absolute;
+            z-index: -1;
+            content: "";
+            border-radius: 50%;
+            filter: blur(1px);
+        }
+        .hero-arena::before {
+            top: -98px;
+            left: 18%;
+            width: 65%;
+            height: 210px;
+            background: radial-gradient(ellipse, rgba(83, 242, 226, .2), transparent 68%);
+        }
+        .hero-arena::after {
+            top: 30px;
+            left: 50%;
+            width: 2px;
+            height: 170px;
+            background: linear-gradient(transparent, rgba(103, 255, 239, .13), transparent);
+            box-shadow: -72px 22px 0 rgba(103, 255, 239, .08), 75px 22px 0 rgba(103, 255, 239, .08);
+        }
+        .arena-label {
+            position: absolute;
+            z-index: 4;
+            top: 17px;
+            left: 17px;
+            display: grid;
+            gap: 5px;
+            color: #9ab5c3;
+            font-size: 9px;
+            font-weight: 850;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+        }
+        .arena-label strong { color: var(--cyan); font-size: 11px; }
+        .arena-badge {
+            position: absolute;
+            z-index: 4;
+            top: 15px;
+            right: 15px;
+            padding: 8px 10px;
+            border: 1px solid rgba(102, 247, 229, .22);
+            border-radius: 10px;
+            color: #b6f9ee;
+            background: rgba(4, 18, 30, .65);
+            font-size: 10px;
+            font-weight: 850;
+            letter-spacing: .08em;
+            box-shadow: 0 0 18px rgba(102, 247, 229, .08);
+            animation: badge-glow 2.8s ease-in-out infinite;
+        }
+        @keyframes badge-glow { 50% { box-shadow: 0 0 22px rgba(102, 247, 229, .23); border-color: rgba(102, 247, 229, .5); } }
+        .arena-lights {
+            position: absolute;
+            top: 51px;
+            left: 14px;
+            right: 14px;
+            height: 33px;
+            display: flex;
+            justify-content: space-between;
+            opacity: .8;
+        }
+        .arena-lights i {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #d5fff9;
+            box-shadow: 0 0 12px 3px rgba(102, 247, 229, .65);
+        }
+        .arena-crowd {
+            position: absolute;
+            top: 83px;
+            right: 13px;
+            left: 13px;
+            height: 82px;
+            border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+            background:
+                radial-gradient(ellipse at 50% 100%, rgba(74, 168, 255, .22), transparent 64%),
+                repeating-linear-gradient(180deg, rgba(175, 230, 238, .16) 0 1px, transparent 1px 9px),
+                repeating-linear-gradient(90deg, rgba(102, 247, 229, .08) 0 2px, transparent 2px 13px);
+            mask-image: linear-gradient(180deg, #000, transparent);
+        }
+        .arena-beams {
+            position: absolute;
+            z-index: 0;
+            top: 50px;
+            left: 50%;
+            width: 100%;
+            height: 185px;
+            background:
+                linear-gradient(115deg, transparent 11%, rgba(143, 255, 242, .1) 23%, transparent 36%),
+                linear-gradient(65deg, transparent 56%, rgba(76, 182, 255, .1) 70%, transparent 82%);
+            filter: blur(7px);
+            opacity: .7;
+            transform: translateX(-50%);
+            animation: light-sweep 8s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        @keyframes light-sweep {
+            to { opacity: .38; transform: translateX(-50%) scaleX(.86); }
+        }
+        .arena-spark {
+            position: absolute;
+            z-index: 4;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #eafffa;
+            box-shadow: 0 0 12px 3px rgba(102, 247, 229, .75);
+            animation: spark-drift 3.2s ease-in-out infinite alternate;
+        }
+        .arena-spark-one { top: 106px; left: 28%; }
+        .arena-spark-two { top: 132px; right: 23%; animation-delay: -1.5s; }
+        @keyframes spark-drift {
+            to { opacity: .18; transform: translate3d(5px, -10px, 0) scale(.65); }
+        }
+        .arena-scorebug {
+            position: absolute;
+            z-index: 5;
+            top: 83px;
+            right: 14px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 8px;
+            border: 1px solid rgba(208, 244, 246, .13);
+            border-radius: 7px;
+            color: #b7c8d1;
+            background: rgba(3, 14, 25, .6);
+            box-shadow: 0 5px 16px rgba(0, 0, 0, .2);
+            font-size: 7px;
+            font-weight: 850;
+            letter-spacing: .11em;
+        }
+        .arena-scorebug i {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #ff6d79;
+            box-shadow: 0 0 8px #ff6d79;
+            animation: live-pulse 1.4s ease-in-out infinite;
+        }
+        @keyframes live-pulse { 50% { opacity: .4; } }
+        .arena-pitch {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            height: 47%;
+            overflow: hidden;
+            border-top: 1px solid rgba(231, 255, 241, .48);
+            background:
+                repeating-linear-gradient(90deg, rgba(89, 222, 151, .15) 0 12.5%, transparent 12.5% 25%),
+                linear-gradient(180deg, #1a7954, #0d493c);
+            clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+            box-shadow: inset 0 12px 22px rgba(1, 25, 16, .2);
+        }
+        .arena-pitch::before {
+            position: absolute;
+            top: 16%;
+            right: 11%;
+            bottom: 2%;
+            width: 28%;
+            border: 1px solid rgba(239, 255, 244, .45);
+            border-bottom: 0;
+            content: "";
+        }
+        .arena-pitch::after {
+            position: absolute;
+            top: 16%;
+            left: 49%;
+            height: 84%;
+            border-left: 1px solid rgba(239, 255, 244, .4);
+            content: "";
+        }
+        .arena-goal {
+            position: absolute;
+            z-index: 2;
+            top: 24%;
+            right: 5.2%;
+            width: 17%;
+            height: 60%;
+            filter: drop-shadow(0 5px 4px rgba(1, 24, 21, .5)) drop-shadow(0 0 10px rgba(159, 255, 229, .15));
+        }
+        .arena-goal svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+        .arena-keeper {
+            position: absolute;
+            z-index: 3;
+            right: 12%;
+            bottom: 17%;
+            width: 39px;
+            height: 51px;
+            filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .48));
+            animation: keeper-dive 3.8s ease-in-out infinite;
+        }
+        .arena-keeper svg { width: 100%; height: 100%; overflow: visible; }
+        @keyframes keeper-dive {
+            0%, 19%, 76%, 100% { transform: translate(0, 0) rotate(0); }
+            30%, 59% { transform: translate(7px, -10px) rotate(18deg); }
+        }
+        .arena-player {
+            position: absolute;
+            z-index: 3;
+            bottom: 14%;
+            left: 25%;
+            width: 64px;
+            height: 88px;
+            filter: drop-shadow(0 9px 5px rgba(0, 0, 0, .48)) drop-shadow(0 0 9px rgba(79, 227, 210, .16));
+        }
+        .arena-player svg { width: 100%; height: 100%; overflow: visible; }
+        .arena-kicking-leg {
+            transform-box: view-box;
+            transform-origin: 34px 51px;
+            animation: kick-leg 3.8s ease-in-out infinite;
+        }
+        .arena-ball {
+            position: absolute;
+            z-index: 4;
+            bottom: 14%;
+            left: 43%;
+            width: 40px;
+            height: 40px;
+            filter: drop-shadow(0 7px 5px rgba(0, 0, 0, .48));
+            animation: hero-shot 3.8s cubic-bezier(.45, 0, .3, 1) infinite;
+        }
+        .arena-ball svg { display: block; width: 100%; height: 100%; overflow: visible; }
+        @keyframes kick-leg {
+            0%, 18%, 72%, 100% { transform: rotate(0); }
+            26% { transform: rotate(34deg); }
+            34% { transform: rotate(-52deg); }
+            44% { transform: rotate(9deg); }
+        }
+        @keyframes hero-shot {
+            0%, 15% { left: 43%; transform: translateY(0) rotate(0); }
+            28% { transform: translateY(-38px) rotate(115deg) scale(1.05); }
+            62%, 75% { left: 84%; transform: translateY(-24px) rotate(460deg) scale(.72); }
+            100% { left: 43%; transform: translateY(0) rotate(720deg); }
+        }
+        .arena-shot-trail {
+            position: absolute;
+            z-index: 3;
+            bottom: 28%;
+            left: 48%;
+            width: 40%;
+            height: 2px;
+            border-radius: 50%;
+            background: linear-gradient(90deg, transparent, rgba(236, 255, 250, .85));
+            filter: blur(1px);
+            opacity: 0;
+            transform: rotate(-10deg);
+            transform-origin: left center;
+            animation: trail-flash 3.8s ease-out infinite;
+        }
+        @keyframes trail-flash {
+            0%, 19%, 76%, 100% { opacity: 0; transform: translateX(-15px) rotate(-10deg) scaleX(.35); }
+            30%, 52% { opacity: .8; transform: translateX(0) rotate(-10deg) scaleX(1); }
+        }
+        .arena-caption {
+            position: absolute;
+            z-index: 5;
+            right: 15px;
+            bottom: 12px;
+            left: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            color: rgba(237, 255, 250, .88);
+            font-size: 8px;
+            font-weight: 850;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+        .arena-caption span:last-child { color: #a4d5c6; font-weight: 650; letter-spacing: .04em; }
+        .hero-side-note {
+            position: relative;
+            z-index: 6;
+            justify-self: start;
+            margin-left: 2px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 12px;
+            border: 1px solid rgba(169, 236, 235, .16);
+            border-radius: 12px;
+            color: #d8e9ef;
+            background: rgba(8, 24, 38, .92);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, .23);
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: .04em;
+            animation: note-float 4s ease-in-out infinite;
+        }
+        .hero-side-note b {
+            display: grid;
+            width: 25px;
+            height: 25px;
+            place-items: center;
+            border-radius: 8px;
+            color: #052522;
+            background: linear-gradient(135deg, #8bffdf, #4dc9ff);
+            font-size: 13px;
+        }
+        @keyframes note-float { 50% { transform: translateY(-5px); } }
+        .hero-side-note span { display: grid; gap: 3px; }
+        .hero-side-note small { color: #8ba7b6; font-size: 7px; letter-spacing: .11em; text-transform: uppercase; }
+        .game-screen, .results-screen { padding: 34px 66px 52px; }
+        .soccer-run { margin: 0 0 27px; }
+        .soccer-run-heading, .goal-legend {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 850;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+        .soccer-run-heading { margin-bottom: 9px; }
+        .soccer-run-heading strong { color: var(--cyan); font-variant-numeric: tabular-nums; }
+        .pitch {
+            height: 142px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(151, 240, 216, .28);
+            border-radius: 15px;
+            background:
+                radial-gradient(ellipse at 87% 50%, rgba(201, 255, 220, .16), transparent 17%),
+                linear-gradient(90deg, rgba(7, 37, 39, .03), rgba(7, 37, 39, .23)),
+                repeating-linear-gradient(90deg, rgba(94, 224, 152, .12) 0 12.5%, transparent 12.5% 25%),
+                linear-gradient(90deg, #155948, #1d7653 52%, #155948);
+            box-shadow: inset 0 0 35px rgba(1, 21, 21, .22), 0 12px 30px rgba(0, 0, 0, .16);
+        }
+        .pitch::before {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 1px;
+            content: "";
+            background: rgba(235, 255, 244, .42);
+        }
+        .pitch::after {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 70px;
+            height: 70px;
+            border: 1px solid rgba(235, 255, 244, .42);
+            border-radius: 50%;
+            content: "";
+            transform: translate(-50%, -50%);
+        }
+        .penalty-box {
+            position: absolute;
+            top: 50%;
+            right: 7%;
+            width: 17%;
+            height: 84px;
+            border: 1px solid rgba(235, 255, 244, .52);
+            border-right: 0;
+            transform: translateY(-50%);
+        }
+        .goal {
+            position: absolute;
+            top: 50%;
+            right: 1.5%;
+            width: 5%;
+            min-width: 35px;
+            height: 90px;
+            border: 3px solid rgba(246, 255, 251, .96);
+            border-left-width: 3px;
+            background:
+                repeating-linear-gradient(0deg, transparent 0 9px, rgba(239, 255, 248, .27) 9px 10px),
+                repeating-linear-gradient(90deg, transparent 0 9px, rgba(239, 255, 248, .22) 9px 10px),
+                linear-gradient(135deg, rgba(223, 255, 245, .12), rgba(13, 57, 48, .25));
+            box-shadow: 0 0 18px rgba(255, 255, 255, .16), inset -7px 0 10px rgba(0, 0, 0, .22), 4px 4px 0 rgba(5, 33, 27, .45);
+            transform: translateY(-50%) perspective(100px) rotateY(-16deg);
+            transform-style: preserve-3d;
+        }
+        .goal::before {
+            position: absolute;
+            top: -3px;
+            right: -8px;
+            bottom: -3px;
+            width: 8px;
+            border: 2px solid rgba(220, 251, 237, .65);
+            border-left: 0;
+            content: "";
+            transform: skewY(-20deg);
+            transform-origin: left center;
+        }
+        .goal::after {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            left: -3px;
+            height: 7px;
+            border-top: 2px solid rgba(246, 255, 251, .84);
+            content: "";
+            transform: skewX(-38deg);
+            transform-origin: left bottom;
+        }
+        .soccer-player {
+            position: absolute;
+            z-index: 2;
+            bottom: 17px;
+            width: 47px;
+            height: 67px;
+            filter: drop-shadow(0 5px 3px rgba(0, 0, 0, .32));
+            transition: left 1.15s cubic-bezier(.2, .75, .24, 1);
+            transform: perspective(90px) rotateY(-9deg);
+        }
+        .soccer-player svg { display: block; width: 100%; height: 100%; overflow: visible; }
+        .soccer-player.kicking { animation: player-kick .55s ease-out; }
+        @keyframes player-kick {
+            0%, 100% { transform: perspective(90px) rotateY(-9deg) translateY(0); }
+            38% { transform: perspective(90px) rotateY(-18deg) translateY(-5px) rotateZ(-5deg); }
+            65% { transform: perspective(90px) rotateY(5deg) translateY(1px) rotateZ(5deg); }
+        }
+        .match-ball {
+            position: absolute;
+            z-index: 3;
+            bottom: 15px;
+            left: 12%;
+            display: grid;
+            width: 33px;
+            height: 33px;
+            place-items: center;
+            border-radius: 50%;
+            font-size: 27px;
+            line-height: 1;
+            filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .42));
+            transform: translateX(-50%);
+            transition: left 1.2s cubic-bezier(.2, .75, .24, 1);
+        }
+        .match-ball svg { display: block; width: 100%; height: 100%; overflow: visible; }
+        .match-ball.kick { animation: kick-ball .56s ease-out; }
+        @keyframes kick-ball {
+            0% { transform: translate(-50%, 0) rotate(0); }
+            36% { transform: translate(-50%, -32px) rotate(100deg) scale(1.12); }
+            100% { transform: translate(-50%, 0) rotate(360deg); }
+        }
+        .goal-legend { margin-top: 8px; font-size: 9px; letter-spacing: .09em; }
+        .goal-legend span:nth-child(2) { color: #b7d7c8; font-weight: 650; letter-spacing: .02em; text-transform: none; }
+        .game-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 23px;
+        }
+        .mode-tag, .score-tag {
+            padding: 9px 13px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .035);
+            color: #c6d6e2;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+        .score-tag { color: var(--cyan); }
+        .turn-banner {
+            margin: 0 0 8px;
+            color: var(--gold);
+            font-size: 12px;
+            font-weight: 850;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+        }
+        .question-counter {
+            margin-bottom: 10px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 750;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+        .question-title {
+            max-width: 800px;
+            margin-bottom: 28px;
+            font-size: clamp(25px, 4vw, 39px);
+            line-height: 1.2;
+            letter-spacing: -.04em;
+        }
+        .timer-head {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 9px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+        .timer-number { color: var(--white); font-variant-numeric: tabular-nums; }
+        .timer-track {
+            height: 8px;
+            margin-bottom: 31px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, .09);
+        }
+        .timer-bar {
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #40c9df, var(--cyan));
+            box-shadow: 0 0 15px rgba(102, 247, 229, .55);
+            transition: width 1s linear, background .3s ease;
+        }
+        .timer-bar.urgent { background: linear-gradient(90deg, #ff9562, #ff5674); }
+        .answer-form { display: flex; gap: 12px; }
+        .answer-input {
+            min-width: 0;
+            flex: 1;
+            height: 60px;
+            padding: 0 19px;
+            border: 1px solid rgba(175, 211, 226, .18);
+            border-radius: 15px;
+            color: var(--white);
+            background: rgba(2, 12, 22, .58);
+            font-size: 15px;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .answer-input::placeholder { color: #71869b; }
+        .answer-input:focus { border-color: rgba(102, 247, 229, .65); box-shadow: 0 0 0 4px rgba(102, 247, 229, .08); outline: 0; }
+        .answer-form .button { min-width: 140px; }
+        .feedback {
+            min-height: 56px;
+            margin-top: 17px;
+            padding: 16px 18px;
+            border: 1px solid rgba(102, 247, 229, .2);
+            border-radius: 14px;
+            color: #c5eee8;
+            background: rgba(102, 247, 229, .07);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .feedback.miss {
+            border-color: rgba(255, 126, 132, .2);
+            color: #ffc0c5;
+            background: rgba(255, 95, 110, .07);
+        }
+        .helper { margin-top: 15px; color: #73889c; font-size: 12px; }
+
+        .results-screen { text-align: center; }
+        .results-screen .eyebrow { justify-content: center; }
+        .results-title {
+            margin-bottom: 12px;
+            font-size: clamp(34px, 5vw, 52px);
+            font-weight: 900;
+            letter-spacing: -.055em;
+        }
+        .results-score {
+            margin-bottom: 28px;
+            color: var(--cyan);
+            font-size: 17px;
+            font-weight: 800;
+        }
+        .results-list {
+            display: grid;
+            gap: 9px;
+            max-height: 290px;
+            margin: 0 auto 25px;
+            padding: 2px 6px 2px 0;
+            overflow-y: auto;
+            text-align: left;
+        }
+        .result-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 13px 15px;
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: 13px;
+            background: rgba(255, 255, 255, .035);
+        }
+        .result-copy { min-width: 0; }
+        .result-answer { margin-bottom: 4px; color: #eef8ff; font-size: 13px; font-weight: 750; overflow-wrap: anywhere; }
+        .result-prompt { color: var(--muted); font-size: 11px; line-height: 1.45; }
+        .tier {
+            flex: none;
+            padding: 7px 9px;
+            border-radius: 8px;
+            color: #d3fff2;
+            background: rgba(16, 185, 129, .16);
+            font-size: 10px;
+            font-weight: 850;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+        .tier-plankton { color: #b7c8d8; background: rgba(100, 116, 139, .22); }
+        .tier-schooler { color: #ffe4a8; background: rgba(245, 158, 11, .16); }
+        .tier-rare { color: #b9d8ff; background: rgba(59, 130, 246, .18); }
+        .tier-deep { color: #e0caff; background: rgba(139, 92, 246, .18); }
+        .tier-krillion { color: #a8ffe1; background: rgba(16, 185, 129, .19); }
+        .tier-miss { color: #ffc0c5; background: rgba(239, 68, 68, .15); }
+        .results-actions { display: flex; justify-content: center; gap: 12px; }
+        .results-actions .button { min-width: 180px; }
+        .screen-note { margin: 16px 0 0; color: #73889c; font-size: 11px; }
+
+        @media (max-width: 760px) {
+            body { padding: 12px; }
+            .app { min-height: calc(100vh - 24px); border-radius: 23px; }
+            .topbar { padding: 19px 21px; }
+            .welcome { grid-template-columns: 1fr; gap: 5px; padding: 43px 27px 36px; }
+            .hero-title { font-size: clamp(43px, 12vw, 62px); }
+            .hero-art { min-height: 250px; grid-row: 1; }
+            .hero-arena { width: min(100%, 365px); height: 225px; }
+            .arena-crowd { top: 65px; height: 60px; }
+            .arena-lights { top: 43px; }
+            .arena-keeper { right: 12%; bottom: 15%; transform: scale(.88); transform-origin: bottom center; }
+            .arena-player { bottom: 14%; transform: scale(.78); transform-origin: bottom left; }
+            .arena-ball { bottom: 14%; width: 33px; height: 33px; }
+            .game-screen, .results-screen { padding: 27px 25px 36px; }
+            .pitch { height: 128px; }
+            .soccer-player { bottom: 14px; transform: scale(.88); transform-origin: bottom left; }
+            .match-ball { bottom: 12px; }
+            .goal { height: 78px; }
+            .penalty-box { height: 72px; }
+        }
+        @media (max-width: 480px) {
+            body { padding: 0; }
+            .app { min-height: 100vh; border: 0; border-radius: 0; }
+            .topbar { padding: 17px 18px; }
+            .brand-name { font-size: 12px; }
+            .brand-mark { width: 34px; height: 34px; }
+            .best-score { padding: 8px 10px; font-size: 10px; }
+            .welcome { padding: 35px 22px 30px; }
+            .hero-art { min-height: 215px; }
+            .hero-arena { height: 198px; border-radius: 22px; }
+            .arena-label { top: 12px; left: 12px; font-size: 8px; }
+            .arena-badge { top: 10px; right: 10px; padding: 7px 8px; font-size: 8px; }
+            .arena-crowd { top: 56px; height: 47px; }
+            .arena-lights { top: 37px; left: 10px; right: 10px; }
+            .arena-keeper { bottom: 15%; transform: scale(.72); transform-origin: bottom center; }
+            .arena-player { bottom: 14%; transform: scale(.72); transform-origin: bottom left; }
+            .arena-ball { bottom: 14%; width: 29px; height: 29px; }
+            .arena-caption { right: 10px; bottom: 8px; left: 10px; font-size: 7px; }
+            .hero-stats { gap: 6px; margin: -8px 0 20px; }
+            .hero-stat { padding: 9px 8px; }
+            .hero-stat strong { font-size: 13px; }
+            .hero-stat span { font-size: 8px; }
+            .hero-copy { font-size: 14px; }
+            .game-screen, .results-screen { padding: 22px 19px 30px; }
+            .answer-form { flex-direction: column; }
+            .answer-form .button { min-height: 54px; }
+            .game-meta { align-items: flex-start; }
+            .mode-tag, .score-tag { font-size: 9px; }
+            .soccer-run-heading, .goal-legend { font-size: 8px; }
+            .pitch { height: 112px; }
+            .soccer-player { bottom: 9px; transform: scale(.78); transform-origin: bottom left; }
+            .match-ball { bottom: 8px; }
+            .goal { height: 68px; min-width: 28px; }
+            .penalty-box { height: 62px; }
+            .result-row { align-items: flex-start; }
+            .tier { max-width: 95px; text-align: center; }
+            .results-actions { flex-direction: column; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <main class="app">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">⚽</div>
+                <div class="brand-name">SOCCER <span>KRILLION</span></div>
+            </div>
+            <div class="best-score" id="menu-highscore-display" aria-live="polite">PERSONAL BEST <strong id="best-score-value">0m · 0 pts</strong></div>
+        </header>
+
+        <section id="welcome-screen" class="screen welcome active" aria-labelledby="welcome-title">
+            <div>
+                <div class="eyebrow">The football trivia dive</div>
+                <h1 class="hero-title" id="welcome-title">How deep is your <span>game?</span></h1>
+                <p class="hero-copy">Step into the Krillion arena. Every right answer drives the ball upfield—find the deep cuts, hit the top corner, and earn your place among football's rarest minds.</p>
+                <div class="hero-stats" aria-label="Game format">
+                    <div class="hero-stat"><strong>06</strong><span>Prompts</span></div>
+                    <div class="hero-stat"><strong>25s</strong><span>Per shot</span></div>
+                    <div class="hero-stat"><strong>100m</strong><span>Top tier</span></div>
+                </div>
+                <div class="mode-buttons">
+                    <button class="button button-primary" type="button" data-mode="solo">Start solo deep dive <span class="arrow" aria-hidden="true">↗</span></button>
+                    <button class="button button-duel" type="button" data-mode="duel">Challenge a friend · 1v1 <span class="arrow" aria-hidden="true">⚡</span></button>
+                </div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="hero-arena">
+                    <div class="arena-label"><span>Krillion challenge</span><strong>Find the top corner</strong></div>
+                    <div class="arena-badge">+100m shot</div>
+                    <div class="arena-lights"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                    <div class="arena-crowd"></div>
+                    <div class="arena-beams"></div>
+                    <span class="arena-spark arena-spark-one"></span>
+                    <span class="arena-spark arena-spark-two"></span>
+                    <div class="arena-scorebug"><i></i> LIVE · KRILLION CUP</div>
+                    <div class="arena-pitch">
+                        <div class="arena-goal" aria-hidden="true">
+                            <svg viewBox="0 0 120 100" preserveAspectRatio="none">
+                                <defs>
+                                    <linearGradient id="goal-frame" x1="20" y1="8" x2="105" y2="95" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#fff"/><stop offset=".42" stop-color="#d9fff3"/><stop offset=".76" stop-color="#8abdb4"/><stop offset="1" stop-color="#497f79"/>
+                                    </linearGradient>
+                                    <linearGradient id="goal-net" x1="10" y1="20" x2="110" y2="90" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#edfff8" stop-opacity=".68"/><stop offset="1" stop-color="#b5eadb" stop-opacity=".12"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M22 18 105 7 105 83 22 94Z" fill="#6bd9c5" fill-opacity=".08" stroke="url(#goal-net)" stroke-width="1.2"/>
+                                <path d="M22 18 7 10 7 82 22 94M105 7 114 3 114 76 105 83M7 10 91 2 114 3" fill="none" stroke="url(#goal-frame)" stroke-width="3" stroke-linejoin="round"/>
+                                <path d="M22 18 105 7M22 33 105 25M22 48 105 42M22 63 105 58M22 78 105 74M7 10 7 82M23 18 23 93M40 16 40 91M57 14 57 89M74 12 74 87M91 10 91 85M105 7 105 83M114 3 114 76" fill="none" stroke="url(#goal-net)" stroke-width=".8"/>
+                                <path d="M10 15 21 21M10 28 21 34M10 42 21 48M10 57 21 63M10 71 21 77M96 8 104 13M96 23 104 28M96 39 104 44M96 55 104 60M96 71 104 76" fill="none" stroke="#f4fff9" stroke-opacity=".48" stroke-width=".7"/>
+                                <path d="M7 82 22 94 105 83" fill="none" stroke="#163c36" stroke-opacity=".55" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <div class="arena-player">
+                            <svg viewBox="0 0 54 76" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="hero-shirt" x1="18" y1="20" x2="43" y2="46" gradientUnits="userSpaceOnUse"><stop stop-color="#e0fff8"/><stop offset=".2" stop-color="#76f1d8"/><stop offset=".55" stop-color="#23baa9"/><stop offset=".86" stop-color="#087c81"/><stop offset="1" stop-color="#07505f"/></linearGradient>
+                                    <linearGradient id="hero-skin" x1="15" y1="32" x2="47" y2="68" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe8ce"/><stop offset=".3" stop-color="#e6b28b"/><stop offset=".72" stop-color="#c78061"/><stop offset="1" stop-color="#814a40"/></linearGradient>
+                                    <linearGradient id="hero-shorts" x1="20" y1="38" x2="41" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".5" stop-color="#e6f4f0"/><stop offset="1" stop-color="#90b8b2"/></linearGradient>
+                                    <linearGradient id="hero-sock" x1="20" y1="55" x2="29" y2="69" gradientUnits="userSpaceOnUse"><stop stop-color="#f7ffff"/><stop offset="1" stop-color="#a4c8c3"/></linearGradient>
+                                    <linearGradient id="hero-boot" x1="8" y1="64" x2="23" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#f8ffff"/><stop offset=".58" stop-color="#d4e4e0"/><stop offset="1" stop-color="#587e80"/></linearGradient>
+                                </defs>
+                                <ellipse cx="27" cy="72" rx="22" ry="3" fill="#061c23" opacity=".62"/>
+                                <path d="M24 16c-1-4 1-8 5-9 5-1 8 3 7 8l-1 5-10-1z" fill="url(#hero-skin)"/>
+                                <path d="M23 12c.5-6 7-9 12-6 2 1 3 3 3 6l-3-1-2-3-7 3-3 3z" fill="#17252b"/>
+                                <path d="m24 13 1 1m9-2 1 2" fill="none" stroke="#543a37" stroke-width=".8"/>
+                                <path d="M24 19 20 21l-3 15 8 6 14-4-3-15-5-4z" fill="url(#hero-shirt)" stroke="#d6fff5" stroke-width="1"/>
+                                <path d="m23 21 3 3-3 15-5-3 2-12z" fill="#fff" opacity=".14"/>
+                                <path d="m28 22 5 1-1 18-5-1z" fill="#eafff8" opacity=".58"/>
+                                <path d="m34 24 3 2 2 10-3 1z" fill="#034d59" opacity=".5"/>
+                                <path d="m20 23 4 2m-5 2 4 2m14 4 3 2" fill="none" stroke="#d6fff5" stroke-opacity=".55" stroke-width=".8"/>
+                                <path d="m27 28 2 1-1 5-2-1z" fill="#effffb" opacity=".8"/>
+                                <path d="M30 30h1v5h-1z" fill="#f3fffb" opacity=".9"/>
+                                <path d="m22 39 15-3 5 7-4 12-17-1-3-9z" fill="url(#hero-shorts)" stroke="#eafff7" stroke-width="1"/>
+                                <path d="m37 38 3 4-4 12-3-1z" fill="#789f9e" opacity=".4"/>
+                                <path d="m23 41 2 1m-3 2 3 1m-4 2 3 1" stroke="#527c7e" stroke-width=".8"/>
+                                <path d="m20 28-7 8-5 8" fill="none" stroke="url(#hero-skin)" stroke-width="5" stroke-linecap="round"/>
+                                <path d="m38 27 7 9 2 8" fill="none" stroke="url(#hero-skin)" stroke-width="5" stroke-linecap="round"/>
+                                <path d="m19 34-4 3m26-3 4 4" stroke="#ffe0bd" stroke-width="1.2" stroke-linecap="round" opacity=".75"/>
+                                <path d="m24 52-5 7-7 3-3 5" fill="none" stroke="url(#hero-skin)" stroke-width="6" stroke-linecap="round"/>
+                                <path d="m22 55-4 6" stroke="#ffe3c3" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>
+                                <path d="m18 57 5 2-4 8-6 2 1-5z" fill="url(#hero-sock)"/>
+                                <path d="m16 62 5 2" stroke="#52b9ae" stroke-width="1.2"/>
+                                <path d="m10 65 7 1 1 3-10 2-2-2z" fill="url(#hero-boot)" stroke="#fff" stroke-width=".6"/>
+                                <path d="m8 68 10-1m-7-3 3 2" stroke="#36bfb4" stroke-width="1.1"/>
+                                <g class="arena-kicking-leg">
+                                    <path d="m34 51 3 8 7 4 7 1" fill="none" stroke="url(#hero-skin)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="m38 57 3 5" stroke="#ffe4c5" stroke-width="1.4" stroke-linecap="round" opacity=".72"/>
+                                    <path d="m39 60 5 5 8 1 1 4-13 1-5-4z" fill="url(#hero-sock)"/>
+                                    <path d="m43 63 7 2" stroke="#39c5b5" stroke-width="1.4"/>
+                                    <path d="m48 64 5 1 1 3-10 2-2-2z" fill="url(#hero-boot)" stroke="#fff" stroke-width=".6"/>
+                                    <path d="m46 68 9-2m-6-3 3 2" stroke="#3ccabd" stroke-width="1.1"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="arena-keeper">
+                            <svg viewBox="0 0 42 54" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="keeper-shirt" x1="13" y1="13" x2="31" y2="39" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe4a0"/><stop offset=".45" stop-color="#ff9d55"/><stop offset="1" stop-color="#ce4f48"/></linearGradient>
+                                    <linearGradient id="keeper-skin" x1="10" y1="20" x2="34" y2="43" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe3c3"/><stop offset="1" stop-color="#a86655"/></linearGradient>
+                                </defs>
+                                <ellipse cx="22" cy="51" rx="18" ry="2.5" fill="#06241e" opacity=".55"/>
+                                <circle cx="23" cy="8" r="5.5" fill="url(#keeper-skin)"/>
+                                <path d="M17 7c1-5 8-7 12-2l-1 3-4-2-5 3z" fill="#25333a"/>
+                                <path d="m17 14 12-1 6 13-7 7-14-4-2-10z" fill="url(#keeper-shirt)" stroke="#ffe8b7" stroke-width=".8"/>
+                                <path d="m18 18 5 2-1 11-7-2z" fill="#fff3cd" opacity=".35"/>
+                                <path d="m14 18-7 2-5 7m31-7 5 4 2 7" fill="none" stroke="url(#keeper-skin)" stroke-width="4" stroke-linecap="round"/>
+                                <path d="m7 24-4-2-2 2 3 4m34-1 2-3-2-2-3 3" fill="none" stroke="#f7f4e9" stroke-width="2.6" stroke-linecap="round"/>
+                                <path d="m15 31 12 2-2 7-5 2-6-4zm12 1 7-2 3 6-7 4-5-3z" fill="#f3f5e9"/>
+                                <path d="m19 40-2 7m11-7 2 7" stroke="url(#keeper-skin)" stroke-width="4" stroke-linecap="round"/>
+                                <path d="m15 47 5 1 1 2h-9zm12 0 5-1 4 3h-9z" fill="#e7f2eb"/>
+                            </svg>
+                        </div>
+                        <div class="arena-shot-trail"></div>
+                        <div class="arena-ball">
+                            <svg viewBox="0 0 100 100" role="img" aria-label="Three-dimensional soccer ball">
+                                <defs>
+                                    <radialGradient id="ball-sphere" cx="30%" cy="23%" r="78%">
+                                        <stop stop-color="#fff"/><stop offset=".48" stop-color="#f5fbf9"/><stop offset=".78" stop-color="#c5d2d2"/><stop offset="1" stop-color="#687a83"/>
+                                    </radialGradient>
+                                    <radialGradient id="ball-shine" cx="23%" cy="16%" r="58%">
+                                        <stop stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                                    </radialGradient>
+                                    <clipPath id="ball-clip"><circle cx="50" cy="50" r="46"/></clipPath>
+                                </defs>
+                                <circle cx="50" cy="50" r="46" fill="url(#ball-sphere)" stroke="#f4ffff" stroke-width="2"/>
+                                <g clip-path="url(#ball-clip)" fill="#17222b" stroke="#27343a" stroke-width="2">
+                                    <path d="m50 31 12 9-5 14H43l-5-14z"/>
+                                    <path d="m13 24 15-5 8 9-3 12-13 3-9-8z"/>
+                                    <path d="m69 19 16 6 5 15-10 7-12-7-2-12z"/>
+                                    <path d="m15 61 14-4 11 8-2 14-14 8-12-9z"/>
+                                    <path d="m68 62 12-6 13 8-1 17-13 9-12-10z"/>
+                                    <path d="m43 82 14-8 13 8 3 14-16 8-15-9z"/>
+                                    <path d="m30 7 6 9-8 8-15-1-5-9 9-9z"/>
+                                </g>
+                                <circle cx="50" cy="50" r="46" fill="url(#ball-shine)"/>
+                                <path d="m50 31 12 9m-5 14-14 0m-5-14-10-12m-5 27-13 6m25 8-2 14m35-21-3-15m-5 31 12 10" fill="none" stroke="#42525a" stroke-width=".9" opacity=".65"/>
+                                <path d="M18 28c6-11 19-19 33-20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".72"/>
+                                <ellipse cx="37" cy="24" rx="14" ry="5" fill="#fff" opacity=".13" transform="rotate(-32 37 24)"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="arena-caption"><span>Take your shot</span><span>More points. Closer to goal.</span></div>
+                </div>
+                <div class="hero-side-note"><b>✦</b><span><small>Every answer counts</small>Climb the depth chart</span></div>
+            </div>
+        </section>
+
+        <section id="game-screen" class="screen game-screen" aria-labelledby="q-text">
+            <div class="game-meta">
+                <div class="mode-tag" id="mode-label">Solo deep dive</div>
+                <div class="score-tag" id="depth-display">0m</div>
+            </div>
+            <div class="soccer-run">
+                <div class="soccer-run-heading"><span>Build the attack</span><strong id="goal-progress-text">0% TO GOAL</strong></div>
+                <div class="pitch" id="goal-track" role="progressbar" aria-label="Ball's progress toward goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="penalty-box" aria-hidden="true"></div>
+                    <div class="goal" aria-hidden="true"></div>
+                    <div class="soccer-player" id="soccer-player" aria-hidden="true">
+                        <svg viewBox="0 0 54 76" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="game-shirt" x1="18" y1="20" x2="43" y2="46" gradientUnits="userSpaceOnUse"><stop stop-color="#e0fff8"/><stop offset=".2" stop-color="#76f1d8"/><stop offset=".55" stop-color="#23baa9"/><stop offset=".86" stop-color="#087c81"/><stop offset="1" stop-color="#07505f"/></linearGradient>
+                                <linearGradient id="game-skin" x1="15" y1="32" x2="47" y2="68" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe8ce"/><stop offset=".3" stop-color="#e6b28b"/><stop offset=".72" stop-color="#c78061"/><stop offset="1" stop-color="#814a40"/></linearGradient>
+                                <linearGradient id="game-shorts" x1="20" y1="38" x2="41" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".5" stop-color="#e6f4f0"/><stop offset="1" stop-color="#90b8b2"/></linearGradient>
+                                <linearGradient id="game-sock" x1="20" y1="55" x2="29" y2="69" gradientUnits="userSpaceOnUse"><stop stop-color="#f7ffff"/><stop offset="1" stop-color="#a4c8c3"/></linearGradient>
+                                <linearGradient id="game-boot" x1="8" y1="64" x2="23" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#f8ffff"/><stop offset=".58" stop-color="#d4e4e0"/><stop offset="1" stop-color="#587e80"/></linearGradient>
+                            </defs>
+                            <ellipse cx="27" cy="72" rx="22" ry="3" fill="#061c23" opacity=".62"/>
+                            <path d="M24 16c-1-4 1-8 5-9 5-1 8 3 7 8l-1 5-10-1z" fill="url(#game-skin)"/>
+                            <path d="M23 12c.5-6 7-9 12-6 2 1 3 3 3 6l-3-1-2-3-7 3-3 3z" fill="#17252b"/>
+                            <path d="m24 13 1 1m9-2 1 2" fill="none" stroke="#543a37" stroke-width=".8"/>
+                            <path d="M24 19 20 21l-3 15 8 6 14-4-3-15-5-4z" fill="url(#game-shirt)" stroke="#d6fff5" stroke-width="1"/>
+                            <path d="m23 21 3 3-3 15-5-3 2-12z" fill="#fff" opacity=".14"/>
+                            <path d="m28 22 5 1-1 18-5-1z" fill="#eafff8" opacity=".58"/>
+                            <path d="m34 24 3 2 2 10-3 1z" fill="#034d59" opacity=".5"/>
+                            <path d="m20 23 4 2m-5 2 4 2m14 4 3 2" fill="none" stroke="#d6fff5" stroke-opacity=".55" stroke-width=".8"/>
+                            <path d="M30 30h1v5h-1z" fill="#f3fffb" opacity=".9"/>
+                            <path d="m22 39 15-3 5 7-4 12-17-1-3-9z" fill="url(#game-shorts)" stroke="#eafff7" stroke-width="1"/>
+                            <path d="m37 38 3 4-4 12-3-1z" fill="#789f9e" opacity=".4"/>
+                            <path d="m23 41 2 1m-3 2 3 1m-4 2 3 1" stroke="#527c7e" stroke-width=".8"/>
+                            <path d="m20 28-7 8-5 8" fill="none" stroke="url(#game-skin)" stroke-width="5" stroke-linecap="round"/>
+                            <path d="m38 27 7 9 2 8" fill="none" stroke="url(#game-skin)" stroke-width="5" stroke-linecap="round"/>
+                            <path d="m24 52-5 7-7 3-3 5" fill="none" stroke="url(#game-skin)" stroke-width="6" stroke-linecap="round"/>
+                            <path d="m22 55-4 6" stroke="#ffe3c3" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>
+                            <path d="m18 57 5 2-4 8-6 2 1-5z" fill="url(#game-sock)"/>
+                            <path d="m16 62 5 2" stroke="#52b9ae" stroke-width="1.2"/>
+                            <path d="m10 65 7 1 1 3-10 2-2-2z" fill="url(#game-boot)" stroke="#fff" stroke-width=".6"/>
+                            <path d="m8 68 10-1m-7-3 3 2" stroke="#36bfb4" stroke-width="1.1"/>
+                            <path d="m34 51 3 8 7 4 7 1" fill="none" stroke="url(#game-skin)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="m38 57 3 5" stroke="#ffe4c5" stroke-width="1.4" stroke-linecap="round" opacity=".72"/>
+                            <path d="m39 60 5 5 8 1 1 4-13 1-5-4z" fill="url(#game-sock)"/>
+                            <path d="m43 63 7 2" stroke="#39c5b5" stroke-width="1.4"/>
+                            <path d="m48 64 5 1 1 3-10 2-2-2z" fill="url(#game-boot)" stroke="#fff" stroke-width=".6"/>
+                            <path d="m46 68 9-2m-6-3 3 2" stroke="#3ccabd" stroke-width="1.1"/>
+                        </svg>
+                    </div>
+                    <div class="match-ball" id="match-ball" aria-hidden="true">
+                        <svg viewBox="0 0 100 100">
+                            <defs>
+                                <radialGradient id="game-ball-sphere" cx="30%" cy="23%" r="78%">
+                                    <stop stop-color="#fff"/><stop offset=".48" stop-color="#f5fbf9"/><stop offset=".78" stop-color="#c5d2d2"/><stop offset="1" stop-color="#687a83"/>
+                                </radialGradient>
+                                <radialGradient id="game-ball-shine" cx="23%" cy="16%" r="58%">
+                                    <stop stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                                </radialGradient>
+                                <clipPath id="game-ball-clip"><circle cx="50" cy="50" r="46"/></clipPath>
+                            </defs>
+                            <circle cx="50" cy="50" r="46" fill="url(#game-ball-sphere)" stroke="#f4ffff" stroke-width="2"/>
+                            <g clip-path="url(#game-ball-clip)" fill="#17222b" stroke="#27343a" stroke-width="2">
+                                <path d="m50 31 12 9-5 14H43l-5-14z"/><path d="m13 24 15-5 8 9-3 12-13 3-9-8z"/>
+                                <path d="m69 19 16 6 5 15-10 7-12-7-2-12z"/><path d="m15 61 14-4 11 8-2 14-14 8-12-9z"/>
+                                <path d="m68 62 12-6 13 8-1 17-13 9-12-10z"/><path d="m43 82 14-8 13 8 3 14-16 8-15-9z"/>
+                            </g>
+                            <circle cx="50" cy="50" r="46" fill="url(#game-ball-shine)"/>
+                            <path d="m50 31 12 9m-5 14-14 0m-5-14-10-12m-5 27-13 6m25 8-2 14m35-21-3-15m-5 31 12 10" fill="none" stroke="#42525a" stroke-width=".9" opacity=".65"/>
+                            <path d="M18 28c6-11 19-19 33-20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".68"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="goal-legend"><span>YOUR HALF</span><span id="goal-callout">Score points to move the ball</span><span>GOAL</span></div>
+            </div>
+            <div class="turn-banner" id="turn-banner" hidden>Player 1's turn</div>
+            <div class="question-counter" id="q-counter">Prompt 1 of 6</div>
+            <h2 class="question-title" id="q-text">Loading question...</h2>
+            <div class="timer-head"><span>Time to answer</span><span class="timer-number" id="timer-number">25s</span></div>
+            <div class="timer-track" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="25" aria-valuenow="25">
+                <div class="timer-bar" id="timer-bar"></div>
+            </div>
+            <form class="answer-form" id="answer-form">
+                <label class="sr-only" for="user-answer">Your football trivia answer</label>
+                <input class="answer-input" id="user-answer" type="text" placeholder="Type a name or country…" autocomplete="off" spellcheck="false">
+                <button class="button button-primary" id="submit-button" type="submit">Lock it in <span aria-hidden="true">↗</span></button>
+            </form>
+            <div class="feedback" id="feedback-box" role="status" aria-live="polite" hidden></div>
+            <p class="helper">One answer per turn. The deeper the cut, the bigger the score.</p>
+        </section>
+
+        <section id="results-screen" class="screen results-screen" aria-labelledby="results-heading">
+            <div class="eyebrow">Dive complete</div>
+            <h2 class="results-title" id="results-heading">Full time.</h2>
+            <p class="results-score" id="final-depth-text"></p>
+            <div class="results-list" id="summary-list"></div>
+            <div class="results-actions">
+                <button class="button button-primary" id="play-again-button" type="button">Dive again <span aria-hidden="true">↗</span></button>
+                <button class="button button-quiet" id="menu-button" type="button">Main menu</button>
+            </div>
+            <p class="screen-note">Answers are saved on this device only.</p>
+        </section>
+    </main>
+    <style>.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }</style>
+
+    <script>
+        const questions = [
+            {
+                prompt: "Name a manager who has won the UEFA Champions League with two different clubs.",
+                tiers: {
+                    "carlo ancelotti": { name: "Plankton (+10m)", points: 10, tier: "plankton" },
+                    "pep guardiola": { name: "Plankton (+10m)", points: 10, tier: "plankton" },
+                    "jose mourinho": { name: "Schooler (+30m)", points: 30, tier: "schooler" },
+                    "jupp heynckes": { name: "Rare (+60m)", points: 60, tier: "rare" },
+                    "ottmar hitzfeld": { name: "Deep Cut (+85m)", points: 85, tier: "deep" },
+                    "ernst happel": { name: "One in a Krillion (+100m)", points: 100, tier: "krillion" },
+                    "brian clough": { name: "One in a Krillion (+100m)", points: 100, tier: "krillion" },
+                    "vicente del bosque": { name: "Rare (+60m)", points: 60, tier: "rare" },
+                    "zinedine zidane": { name: "Schooler (+30m)", points: 30, tier: "schooler" }
+                }
+            },
+            {
+                prompt: "Name a player who has won BOTH the UEFA Champions League and the Copa Libertadores.",
+                tiers: {
+                    "ronaldinho": { name: "Plankton (+10m)", points: 10, tier: "plankton" },
+                    "neymar": { name: "Plankton (+10m)", points: 10, tier: "plankton" },
+                    "marcelo": { name: "Plankton (+10m)", points: 10, tier: "plankton" },
+                    "cafu": { name: "Schooler (+30m)", points: 30, tier: "schooler" },
+                    "dida": { name: "Schooler (+30m)", points: 30, tier: "schooler" },
+                    "julian alvarez": { name: "Rare (+60m)", points: 60, tier: "rare" },
+                    "david luiz": { name: "Rare (+60m)", points: 60, tier: "rare" },
+                    "ramires": { name: "Rare (+60m)", points: 60, tier: "rare" },
+                    "carlos tevez": { name: "Deep Cut (+85m)", points: 85, tier: "deep" },
+                    "walter samuel": { name: "Deep Cut (+85m)", points: 85, tier: "deep" },
+                    "juan pablo sorin": { name: "One in a Krillion (+100m)", points: 100, tier: "krillion" }
+                }
+            },
+            {
+                prompt: "Name a nation that has played in a FIFA World Cup Semifinal but NEVER won the tournament.",
+                tiers: {
+                    "netherlands": { name: "Plankton (+10m)", points: 10, tier: "plankton" },
+                    "croatia": { name: "Plankton (+10m)", points: 10, tier: "plankton" },
+                    "belgium": { name: "Schooler (+30m)", points: 30, tier: "schooler" },
+                    "portugal": { name: "Schooler (+30m)", points: 30, tier: "schooler" },
+                    "sweden": { name: "Rare (+60m)", points: 60, tier: "rare" },
+                    "poland": { name: "Rare (+60m)", points: 60, tier: "rare" },
+                    "south korea": { name: "Deep Cut (+85m)", points: 85, tier: "deep" },
+                    "turkey": { name: "Deep Cut (+85m)", points: 85, tier: "deep" },
+                    "chile": { name: "One in a Krillion (+100m)", points: 100, tier: "krillion" }
+                }
+            },
+            {
+                prompt: "Name a club outside Europe/South America that reached the FIFA Club World Cup Final.",
+                tiers: {
+                    "al-hilal": { name: "Plankton (+10m)", points: 10, tier: "plankton" },
+                    "tigres uanl": { name: "Schooler (+30m)", points: 30, tier: "schooler" },
+                    "raja casablanca": { name: "Rare (+60m)", points: 60, tier: "rare" },
+                    "tp mazembe": { name: "Deep Cut (+85m)", points: 85, tier: "deep" },
+                    "al-ain": { name: "One in a Krillion (+100m)", points: 100, tier: "krillion" }
+                }
+            },
+            {
+                prompt: "Name a player who scored in a World Cup Final but their team LOST the match.",
+                tiers: {
+                    "zinedine zidane": { name: "Plankton (+10m)", points: 10, tier: "plankton" },
+                    "mario mandzukic": { name: "Schooler (+30m)", points: 30, tier: "schooler" },
+                    "ivan perisic": { name: "Schooler (+30m)", points: 30, tier: "schooler" },
+                    "karl-heinz rummenigge": { name: "Rare (+60m)", points: 60, tier: "rare" },
+                    "paul breitner": { name: "Rare (+60m)", points: 60, tier: "rare" },
+                    "johan neeskens": { name: "Deep Cut (+85m)", points: 85, tier: "deep" },
+                    "wolfgang weber": { name: "One in a Krillion (+100m)", points: 100, tier: "krillion" }
+                }
+            },
+            {
+                prompt: "Name a non-European or non-South American player who has won the UEFA Champions League.",
+                tiers: {
+                    "sadio mane": { name: "Plankton (+10m)", points: 10, tier: "plankton" },
+                    "mohamed salah": { name: "Plankton (+10m)", points: 10, tier: "plankton" },
+                    "samuel eto'o": { name: "Schooler (+30m)", points: 30, tier: "schooler" },
+                    "yaya toure": { name: "Schooler (+30m)", points: 30, tier: "schooler" },
+                    "michael essien": { name: "Rare (+60m)", points: 60, tier: "rare" },
+                    "riyad mahrez": { name: "Rare (+60m)", points: 60, tier: "rare" },
+                    "park ji-sung": { name: "Deep Cut (+85m)", points: 85, tier: "deep" },
+                    "george weah": { name: "One in a Krillion (+100m)", points: 100, tier: "krillion" }
+                }
+            }
+        ];
+
+        const timeLimit = 25;
+        const state = {
+            mode: "solo",
+            questionIndex: 0,
+            scores: [0, 0],
+            currentPlayer: 0,
+            results: [],
+            remaining: timeLimit,
+            timer: null,
+            nextTurn: null,
+            locked: false
+        };
+        const $ = (id) => document.getElementById(id);
+        const screens = ["welcome-screen", "game-screen", "results-screen"];
+
+        function showScreen(id) {
+            screens.forEach((screenId) => $(screenId).classList.toggle("active", screenId === id));
+        }
+
+        function getBestScore() {
+            return Number(localStorage.getItem("soccer_krillion_best_score")) || 0;
+        }
+
+        function updateBestScore() {
+            const score = getBestScore();
+            const depth = Number(localStorage.getItem("soccer_krillion_best_depth")) || score * 10;
+            $("best-score-value").textContent = `${depth}m · ${score} pts`;
+        }
+
+        function startGame(mode) {
+            clearInterval(state.timer);
+            clearTimeout(state.nextTurn);
+            state.mode = mode;
+            state.questionIndex = 0;
+            state.scores = [0, 0];
+            state.currentPlayer = 0;
+            state.results = [];
+            state.locked = false;
+            updateAttack();
+            $("mode-label").textContent = mode === "duel" ? "Local 1v1 duel" : "Solo deep dive";
+            showScreen("game-screen");
+            loadQuestion();
+        }
+
+        function updateAttack() {
+            const totalPoints = state.scores[0] + state.scores[1];
+            const maxPoints = state.mode === "solo" ? questions.length * 100 : 4 * 2 * 100;
+            const progress = Math.min(1, totalPoints / maxPoints);
+            const ballPosition = 12 + progress * 78;
+            const playerPosition = Math.max(4, ballPosition - 5);
+
+            $("match-ball").style.left = `${ballPosition}%`;
+            $("soccer-player").style.left = `${playerPosition}%`;
+            $("goal-progress-text").textContent = `${Math.round(progress * 100)}% TO GOAL`;
+            $("goal-track").setAttribute("aria-valuenow", Math.round(progress * 100));
+            $("goal-callout").textContent = progress >= 1
+                ? "Top bins — perfect run!"
+                : totalPoints > 0
+                    ? `${totalPoints} points · attack advanced`
+                    : "Score points to move the ball";
+            $("depth-display").textContent = state.mode === "duel"
+                ? `P1 ${state.scores[0] * 10}m · P2 ${state.scores[1] * 10}m`
+                : `${state.scores[0] * 10}m depth`;
+        }
+
+        function loadQuestion() {
+            const limit = state.mode === "solo" ? questions.length : 4;
+            if (state.questionIndex >= limit) {
+                endGame();
+                return;
+            }
+
+            clearInterval(state.timer);
+            state.remaining = timeLimit;
+            state.locked = false;
+            $("submit-button").disabled = false;
+            $("user-answer").disabled = false;
+            $("user-answer").value = "";
+            $("feedback-box").hidden = true;
+            $("feedback-box").classList.remove("miss");
+            $("soccer-player").classList.remove("kicking");
+
+            if (state.mode === "duel") {
+                $("turn-banner").hidden = false;
+                $("turn-banner").textContent = `Player ${state.currentPlayer + 1}'s turn`;
+                $("q-counter").textContent = `Duel round ${Math.floor(state.questionIndex / 2) + 1} · turn ${state.questionIndex + 1} of 4`;
+            } else {
+                $("turn-banner").hidden = true;
+                $("q-counter").textContent = `Prompt ${state.questionIndex + 1} of ${questions.length}`;
+            }
+
+            $("q-text").textContent = questions[state.questionIndex].prompt;
+            updateTimer();
+            state.timer = setInterval(() => {
+                state.remaining -= 1;
+                updateTimer();
+                if (state.remaining <= 0) submitAnswer(true);
+            }, 1000);
+        }
+
+        function updateTimer() {
+            const percent = Math.max(0, (state.remaining / timeLimit) * 100);
+            $("timer-bar").style.width = `${percent}%`;
+            $("timer-bar").classList.toggle("urgent", state.remaining <= 7);
+            $("timer-number").textContent = `${state.remaining}s`;
+            document.querySelector(".timer-track").setAttribute("aria-valuenow", state.remaining);
+        }
+
+        function normalizeAnswer(value) {
+            return value.toLocaleLowerCase().trim().replace(/[’']/g, "'").replace(/\s+/g, " ");
+        }
+
+        function findTier(answer, tiers) {
+            const normalized = normalizeAnswer(answer);
+            if (!normalized) return null;
+            const entries = Object.entries(tiers);
+            const exact = entries.find(([name]) => normalizeAnswer(name) === normalized);
+            if (exact) return exact[1];
+            if (normalized.length < 4) return null;
+            const partialMatches = entries.filter(([name]) => normalizeAnswer(name).includes(normalized) || normalized.includes(normalizeAnswer(name)));
+            return partialMatches.length === 1 ? partialMatches[0][1] : null;
+        }
+
+        function submitAnswer(timedOut = false) {
+            if (state.locked) return;
+            state.locked = true;
+            clearInterval(state.timer);
+            $("submit-button").disabled = true;
+            $("user-answer").disabled = true;
+
+            const answer = timedOut ? "" : $("user-answer").value.trim();
+            const question = questions[state.questionIndex];
+            const tier = findTier(answer, question.tiers);
+            const points = tier ? tier.points : 0;
+            state.scores[state.mode === "duel" ? state.currentPlayer : 0] += points;
+            updateAttack();
+            if (points > 0) {
+                const ball = $("match-ball");
+                ball.classList.remove("kick");
+                $("soccer-player").classList.remove("kicking");
+                void ball.offsetWidth;
+                ball.classList.add("kick");
+                $("soccer-player").classList.add("kicking");
+            }
+            state.results.push({
+                player: state.mode === "duel" ? `Player ${state.currentPlayer + 1}` : "Solo",
+                prompt: question.prompt,
+                answer: answer || (timedOut ? "Timed out" : "No answer"),
+                tier: tier || { name: "Miss (+0m)", points: 0, tier: "miss" }
+            });
+
+            const feedback = $("feedback-box");
+            feedback.hidden = false;
+            feedback.classList.toggle("miss", !tier);
+            feedback.textContent = tier ? `✓ Correct — ${tier.name}` : timedOut ? "Time's up — no points this turn." : "Not quite — no points this turn.";
+
+            if (state.mode === "duel") {
+                if (state.currentPlayer === 0) state.currentPlayer = 1;
+                else {
+                    state.currentPlayer = 0;
+                    state.questionIndex += 1;
+                }
+            } else {
+                state.questionIndex += 1;
+            }
+            state.nextTurn = setTimeout(loadQuestion, 1550);
+        }
+
+        function makeResultRow(result) {
+            const row = document.createElement("article");
+            row.className = "result-row";
+            const copy = document.createElement("div");
+            copy.className = "result-copy";
+            const answer = document.createElement("div");
+            answer.className = "result-answer";
+            answer.textContent = `${result.player} · ${result.answer}`;
+            const prompt = document.createElement("div");
+            prompt.className = "result-prompt";
+            prompt.textContent = result.prompt;
+            const badge = document.createElement("span");
+            badge.className = `tier tier-${result.tier.tier}`;
+            badge.textContent = result.tier.name;
+            copy.append(answer, prompt);
+            row.append(copy, badge);
+            return row;
+        }
+
+        function endGame() {
+            clearInterval(state.timer);
+            clearTimeout(state.nextTurn);
+            showScreen("results-screen");
+            let title;
+            if (state.mode === "solo") {
+                const points = state.scores[0];
+                const depth = points * 10;
+                title = `Total depth: ${depth}m · ${points} points`;
+                if (points > getBestScore()) {
+                    localStorage.setItem("soccer_krillion_best_score", String(points));
+                    localStorage.setItem("soccer_krillion_best_depth", String(depth));
+                    title += " · New personal best!";
+                }
+                updateBestScore();
+                $("results-heading").textContent = "Dive complete.";
+            } else {
+                const [p1, p2] = state.scores;
+                const winner = p1 === p2 ? "It's a tie!" : `Player ${p1 > p2 ? "1" : "2"} wins!`;
+                title = `${winner} · ${p1 * 10}m vs ${p2 * 10}m`;
+                $("results-heading").textContent = "Full time.";
+            }
+            $("final-depth-text").textContent = title;
+            const list = $("summary-list");
+            list.replaceChildren(...state.results.map(makeResultRow));
+        }
+
+        function returnToMenu() {
+            clearInterval(state.timer);
+            clearTimeout(state.nextTurn);
+            showScreen("welcome-screen");
+            updateBestScore();
+        }
+
+        document.querySelectorAll("[data-mode]").forEach((button) => {
+            button.addEventListener("click", () => startGame(button.dataset.mode));
+        });
+        $("answer-form").addEventListener("submit", (event) => {
+            event.preventDefault();
+            submitAnswer();
+        });
+        $("play-again-button").addEventListener("click", () => startGame(state.mode));
+        $("menu-button").addEventListener("click", returnToMenu);
+        updateBestScore();
+    </script>
+</body>
+</html>
